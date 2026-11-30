@@ -1,0 +1,9 @@
+.env
+**/.env
+.venv/
+__pycache__/
+backups/
+reports/
+*.pem
+*.key
+*.tfstate*

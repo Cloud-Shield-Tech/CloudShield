@@ -1,0 +1,86 @@
+services:
+  wp-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: wordpress_db
+      MYSQL_USER: wp_user
+      MYSQL_PASSWORD: ${WP_DB_PASSWORD:?set WP_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${WP_ROOT_PASSWORD:?set WP_ROOT_PASSWORD}
+    volumes: [wp_db:/var/lib/mysql]
+    healthcheck: &dbhealth
+      test: [CMD, mysqladmin, ping, -h, localhost]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  wordpress:
+    build: ./apps/wordpress
+    ports: ["127.0.0.1:8080:80"]
+    environment:
+      WORDPRESS_DB_HOST: wp-db:3306
+      WORDPRESS_DB_NAME: wordpress_db
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: ${WP_DB_PASSWORD}
+    volumes: [wp_files:/var/www/html]
+    depends_on:
+      wp-db: {condition: service_healthy}
+  sis-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: sis_db
+      MYSQL_USER: sis_user
+      MYSQL_PASSWORD: ${SIS_DB_PASSWORD:?set SIS_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${SIS_ROOT_PASSWORD:?set SIS_ROOT_PASSWORD}
+      REPORT_DB_PASSWORD: ${REPORT_DB_PASSWORD:?set REPORT_DB_PASSWORD}
+    volumes:
+      - sis_db:/var/lib/mysql
+      - ./apps/student-system/database/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./apps/student-system/database/02-report-user.sh:/docker-entrypoint-initdb.d/02-report-user.sh:ro
+    healthcheck: *dbhealth
+  student-system:
+    build: ./apps/student-system
+    ports: ["127.0.0.1:8081:80"]
+    environment:
+      DB_HOST: sis-db
+      DB_NAME: sis_db
+      DB_USER: sis_user
+      DB_PASSWORD: ${SIS_DB_PASSWORD}
+      SIS_ADMIN_PASSWORD: ${SIS_ADMIN_PASSWORD:?set SIS_ADMIN_PASSWORD}
+    depends_on:
+      sis-db: {condition: service_healthy}
+  moodle-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: moodle_db
+      MYSQL_USER: moodle_user
+      MYSQL_PASSWORD: ${MOODLE_DB_PASSWORD:?set MOODLE_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MOODLE_ROOT_PASSWORD:?set MOODLE_ROOT_PASSWORD}
+    volumes: [moodle_db:/var/lib/mysql]
+    healthcheck: *dbhealth
+  moodle:
+    build: ./apps/moodle
+    ports: ["127.0.0.1:8082:80"]
+    volumes:
+      - moodle_web:/var/www/html
+      - moodle_data:/var/moodledata
+    depends_on:
+      moodle-db: {condition: service_healthy}
+  reporting:
+    build: ./apps/reporting
+    profiles: [jobs]
+    environment:
+      DB_HOST: sis-db
+      DB_NAME: sis_db
+      DB_USER: report_user
+      DB_PASSWORD: ${REPORT_DB_PASSWORD}
+      REPORT_DIR: /app/reports
+    volumes: [report_data:/app/reports]
+    depends_on:
+      sis-db: {condition: service_healthy}
+volumes:
+  wp_db:
+  wp_files:
+  sis_db:
+  moodle_db:
+  moodle_web:
+  moodle_data:
+  report_data:
