@@ -9,3 +9,5 @@ reports/
 *.tfstate*
 
 backups/
+
+/kubernetes/secrets.yaml
