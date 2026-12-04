@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   validate-and-build:
@@ -54,3 +55,23 @@ jobs:
 
       - name: Verify Docker images
         run: docker images
+
+      - name: Login to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/integration'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Publish Docker images to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/integration'
+        run: |
+          for app in wordpress student-system moodle reporting; do
+            IMAGE="ghcr.io/salarzai360/cloudshield-$app"
+
+            docker tag "cloudshield-$app:ci" "$IMAGE:latest"
+            docker tag "cloudshield-$app:ci" "$IMAGE:${GITHUB_SHA}"
+
+            docker push "$IMAGE:latest"
+            docker push "$IMAGE:${GITHUB_SHA}"
+          done
