@@ -76,7 +76,7 @@ services:
       DB_USER: report_user
       DB_PASSWORD: ${REPORT_DB_PASSWORD}
       REPORT_DIR: /app/reports
-    volumes: [report_data:/app/reports]
+    volumes: [./reports:/app/reports]
     depends_on:
       sis-db: {condition: service_healthy}
 volumes:
