@@ -7,3 +7,4 @@ reports/
 *.pem
 *.key
 *.tfstate*
+/kubernetes/secrets.yaml
