@@ -1,5 +1,6 @@
 .env
 **/.env
+.env.bak*
 .venv/
 __pycache__/
 backups/
@@ -7,3 +8,4 @@ reports/
 *.pem
 *.key
 *.tfstate*
+/kubernetes/secrets.yaml
