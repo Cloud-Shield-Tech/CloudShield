@@ -1,27 +1,33 @@
 services:
-  db:
+  wp-db:
     image: mysql:8.4
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: wordpress_db
       MYSQL_USER: wp_user
-      MYSQL_PASSWORD: ${WP_DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${WP_DB_ROOT_PASSWORD}
+      MYSQL_PASSWORD: ${WP_DB_PASSWORD:?required}
+      MYSQL_ROOT_PASSWORD: ${WP_ROOT_PASSWORD:?required}
     volumes:
       - wp_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${WP_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   wordpress:
-    image: wordpress:php8.3-apache
+    build: .
     restart: unless-stopped
     depends_on:
-      - db
+      wp-db:
+        condition: service_healthy
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     environment:
-      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_HOST: wp-db:3306
       WORDPRESS_DB_NAME: wordpress_db
       WORDPRESS_DB_USER: wp_user
-      WORDPRESS_DB_PASSWORD: ${WP_DB_PASSWORD}
+      WORDPRESS_DB_PASSWORD: ${WP_DB_PASSWORD:?required}
     volumes:
       - wp_files:/var/www/html
 
