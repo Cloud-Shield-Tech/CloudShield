@@ -14,7 +14,7 @@ services:
       retries: 30
   wordpress:
     build: ./apps/wordpress
-    ports: ["127.0.0.1:8080:80"]
+    ports: ["127.0.0.1:8082:80"]
     environment:
       WORDPRESS_DB_HOST: wp-db:3306
       WORDPRESS_DB_NAME: wordpress_db
@@ -58,7 +58,7 @@ services:
     healthcheck: *dbhealth
   moodle:
     build: ./apps/moodle
-    ports: ["127.0.0.1:8082:80"]
+    ports: ["127.0.0.1:8083:80"]
     volumes:
       - moodle_web:/var/www/html
       - moodle_data:/var/moodledata
