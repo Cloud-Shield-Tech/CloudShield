@@ -8,9 +8,5 @@ reports/
 *.pem
 *.key
 *.tfstate*
-<<<<<<< HEAD
 
-*.csv
-=======
 /kubernetes/secrets.yaml
->>>>>>> origin/develop
