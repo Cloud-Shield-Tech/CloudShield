@@ -1,0 +1,57 @@
+
+name: CloudShield CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install YAML library
+        run: python3 -m pip install pyyaml
+
+      - name: Validate Kubernetes YAML
+        run: |
+          python3 - <<'PY'
+          import yaml
+          from pathlib import Path
+
+          for file in Path("kubernetes").rglob("*.yaml"):
+              for doc in yaml.safe_load_all(file.read_text()):
+                  if doc is not None:
+                      for key in ["apiVersion", "kind", "metadata"]:
+                          assert key in doc, f"{file}: Missing {key}"
+              print(f"PASS: {file}")
+          PY
+
+      - name: Build WordPress image
+        run: docker build -t cloudshield-wordpress:ci apps/wordpress
+
+      - name: Build SIS image
+        run: docker build -t cloudshield-student-system:ci apps/student-system
+
+      - name: Build Moodle image
+        run: docker build -t cloudshield-moodle:ci apps/moodle
+
+      - name: Build Reporting image
+        run: docker build -t cloudshield-reporting:ci apps/reporting
+
+      - name: Verify Docker images
+        run: docker images
