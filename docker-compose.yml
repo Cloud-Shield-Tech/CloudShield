@@ -6,7 +6,7 @@ services:
       MYSQL_USER: wp_user
       MYSQL_PASSWORD: ${WP_DB_PASSWORD:?set WP_DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${WP_ROOT_PASSWORD:?set WP_ROOT_PASSWORD}
-      MYSQL_ONETIME_PASSWORD: "0"
+      REPORT_DB_PASSWORD: ${REPORT_DB_PASSWORD:?set REPORT_DB_PASSWORD}
     volumes: [wp_db:/var/lib/mysql]
     healthcheck: &dbhealth
       test: [CMD, mysqladmin, ping, -h, localhost]
@@ -31,7 +31,6 @@ services:
       MYSQL_USER: sis_user
       MYSQL_PASSWORD: ${SIS_DB_PASSWORD:?set SIS_DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${SIS_ROOT_PASSWORD:?set SIS_ROOT_PASSWORD}
-      MYSQL_ONETIME_PASSWORD: "0"
       REPORT_DB_PASSWORD: ${REPORT_DB_PASSWORD:?set REPORT_DB_PASSWORD}
     volumes:
       - sis_db:/var/lib/mysql
@@ -56,7 +55,6 @@ services:
       MYSQL_USER: moodle_user
       MYSQL_PASSWORD: ${MOODLE_DB_PASSWORD:?set MOODLE_DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MOODLE_ROOT_PASSWORD:?set MOODLE_ROOT_PASSWORD}
-      MYSQL_ONETIME_PASSWORD: "0"
     volumes: [moodle_db:/var/lib/mysql]
     healthcheck: *dbhealth
   moodle:
@@ -76,7 +74,7 @@ services:
       DB_USER: report_user
       DB_PASSWORD: ${REPORT_DB_PASSWORD}
       REPORT_DIR: /app/reports
-    volumes: [./reports:/app/reports]
+    volumes: [report_data:/app/reports]
     depends_on:
       sis-db: {condition: service_healthy}
 volumes:
