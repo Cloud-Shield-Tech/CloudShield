@@ -6,7 +6,6 @@ services:
       MYSQL_USER: wp_user
       MYSQL_PASSWORD: ${WP_DB_PASSWORD:?set WP_DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${WP_ROOT_PASSWORD:?set WP_ROOT_PASSWORD}
-      REPORT_DB_PASSWORD: ${REPORT_DB_PASSWORD:?set REPORT_DB_PASSWORD}
     volumes: [wp_db:/var/lib/mysql]
     healthcheck: &dbhealth
       test: [CMD, mysqladmin, ping, -h, localhost]
