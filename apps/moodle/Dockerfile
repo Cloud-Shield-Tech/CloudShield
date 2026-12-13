@@ -8,5 +8,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN git clone --depth 1 --branch MOODLE_405_STABLE https://github.com/moodle/moodle.git /tmp/moodle \
     && rm -rf /tmp/moodle/.git && cp -a /tmp/moodle/. /var/www/html/ \
     && rm -rf /tmp/moodle && mkdir -p /var/moodledata \
-    && chown -R www-data:www-data /var/www/html /var/moodledata
+    && chown -R www-data:www-data /var/www/html /var/moodledata \
+    && if [ -d /var/www/html/public ]; then \
+         sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/sites-available/000-default.conf /etc/apache2/apache2.conf; \
+       fi
 RUN echo 'max_input_vars=5000' > /usr/local/etc/php/conf.d/moodle.ini
