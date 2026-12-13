@@ -24,6 +24,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Validate Docker Compose configuration
+        env:
+          WP_DB_PASSWORD: CiWordPress123
+          WP_ROOT_PASSWORD: CiWordPressRoot123
+          SIS_DB_PASSWORD: CiSis123
+          SIS_ROOT_PASSWORD: CiSisRoot123
+          REPORT_DB_PASSWORD: CiReport123
+          MOODLE_DB_PASSWORD: CiMoodle123
+          MOODLE_ROOT_PASSWORD: CiMoodleRoot123
+          SIS_ADMIN_PASSWORD: CiAdmin123
+        run: docker compose --profile jobs config --quiet
       - name: Install YAML library
         run: python3 -m pip install pyyaml
 
@@ -55,3 +66,14 @@ jobs:
 
       - name: Verify Docker images
         run: docker images
+      - name: Validate SIS PHP syntax
+        run: |
+          docker run --rm --entrypoint php \
+            cloudshield-student-system:ci \
+            -l /var/www/html/index.php
+
+      - name: Validate Reporting Python syntax
+        run: |
+          docker run --rm --entrypoint python \
+            cloudshield-reporting:ci \
+            -X pycache_prefix=/tmp/ci-cache -m py_compile /app/report.py
