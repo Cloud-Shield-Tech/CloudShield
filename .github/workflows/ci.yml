@@ -77,3 +77,6 @@ jobs:
           docker run --rm --entrypoint python \
             cloudshield-reporting:ci \
             -X pycache_prefix=/tmp/ci-cache -m py_compile /app/report.py
+
+      - name: Run automated functional smoke tests
+        run: bash scripts/ci-functional-test.sh
